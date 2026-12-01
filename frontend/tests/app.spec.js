@@ -252,13 +252,27 @@ test("correct quiz answer advances automatically only when explicitly enabled", 
   await expect(page.locator(".confetti-overlay")).toHaveCount(0);
 });
 
-test("retired credits links return home and navigation uses the opinion label", async ({ page }) => {
+test("credits are available from the footer in both languages", async ({
+  page,
+}) => {
   await page.goto("/credits");
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator('a[href="/credits"]')).toHaveCount(0);
-  await expect(page.locator('#primary-nav a[href="/#comments"]')).toHaveText(/Tu opinión/);
+  await expect(page).toHaveURL(/\/credits$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Fuentes y recursos",
+  );
+  await expect(page.getByRole("link", { name: /Créditos/ })).toBeVisible();
+  await expect(page.locator('#primary-nav a[href="/credits"]')).toHaveCount(0);
+  await expect(page.locator('#primary-nav a[href="/#comments"]')).toHaveText(
+    /Tu opinión/,
+  );
   await page.getByRole("button", { name: "English", exact: true }).click();
-  await expect(page.locator('#primary-nav a[href="/#comments"]')).toHaveText(/Your feedback/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Sources and resources",
+  );
+  await expect(page.getByRole("link", { name: /Credits/ })).toBeVisible();
+  await expect(page.locator('#primary-nav a[href="/#comments"]')).toHaveText(
+    /Your feedback/,
+  );
 });
 
 test("content error recovery and quiz server error allow retry", async ({
@@ -373,11 +387,18 @@ test("keyboard controls and mobile menu navigation", async ({ page }) => {
   await expect(page.locator("legend")).toBeFocused();
 });
 
-test("home topic selection and the primary action preserve the last lesson", async ({ page }) => {
+test("home topic selection and the primary action preserve the last lesson", async ({
+  page,
+}) => {
   await page.goto("/");
-  await page.locator(".simple-topic").filter({ hasText: "Tiempo y enfoque" }).click();
+  await page
+    .locator(".simple-topic")
+    .filter({ hasText: "Tiempo y enfoque" })
+    .click();
   await expect(page).toHaveURL(/\/learn\/pomodoro$/);
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("dw-last-lesson"))).toBe("pomodoro");
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("dw-last-lesson")))
+    .toBe("pomodoro");
   await page.goto("/");
   await page.getByRole("link", { name: "Retomar mi recorrido" }).click();
   await expect(page).toHaveURL(/\/learn\/pomodoro$/);

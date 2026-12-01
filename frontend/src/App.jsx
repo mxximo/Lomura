@@ -12,6 +12,7 @@ import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 const Lesson = lazy(() => import("./pages/Lesson"));
 const FinalQuiz = lazy(() => import("./pages/FinalQuiz"));
+const Credits = lazy(() => import("./pages/Credits"));
 const Videos = lazy(() => import("./pages/Videos"));
 const Survey = lazy(() => import("./pages/Survey"));
 const Admin = lazy(() => import("./pages/Admin"));
@@ -40,6 +41,7 @@ function RouteEffects({ pathname }) {
       "/videos": completion[lang].videos,
       "/survey": completion[lang].survey,
       "/admin": completion[lang].admin,
+      "/credits": t.credits,
     };
     document.title = `${lesson ? tr(lesson.intro) : extra[pathname] || (pathname === "/quiz" ? t.quiz : t.home)} · ${t.brand}`;
   }, [pathname, t, tr, lang, modules]);
@@ -114,7 +116,14 @@ export default function App() {
                   </ResourceBoundary>
                 }
               />
-              <Route path="/credits" element={<Navigate to="/" replace />} />
+              <Route
+                path="/credits"
+                element={
+                  <ResourceBoundary resource="credits">
+                    <Credits />
+                  </ResourceBoundary>
+                }
+              />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
@@ -132,6 +141,7 @@ export default function App() {
         </div>
         <div>
           <p>{t.footerNote}</p>
+          <Link to="/credits">{t.credits} ↗</Link>
           <Link to="/survey">{completion[lang].survey} ↗</Link>
           <Link to="/admin">{completion[lang].admin} ↗</Link>
         </div>
